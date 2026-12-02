@@ -13,6 +13,16 @@
 - `sessions.py` — vorgegebenes Framework (Daten laden, Backtest, Submission-Export).
 - `*.parquet` — Rohdaten, gitignored.
 
+## Quellen
+- Original-Notebook (Colab): https://colab.research.google.com/drive/1r-w0rWHt5SiQ_l3zrUfvj_uc3jSoTkZ6
+- Daten + `sessions.py` (Drive): https://drive.google.com/drive/folders/1mYOtE9R-XtdcJ4cPVpQYAxiPLD1Dm4vX
+- Daten nach frischem Clone holen (Parquet ist gitignored):
+  `.venv/bin/gdown --folder https://drive.google.com/drive/folders/1mYOtE9R-XtdcJ4cPVpQYAxiPLD1Dm4vX -O dl && mv dl/*.parquet . && rm -r dl`
+
+## Submission
+- CSV mit Header `headline_id,pred`, eine Zeile pro OOS-Session (`headline_id` = Session-Nummer). `sessions.write_submission(...)` erzeugt genau das als `predictions.csv`.
+- Upload in Arcade → „Submit". Score = OOS-Sharpe (kann negativ sein), erscheint im Live-Leaderboard.
+
 ## Befehle
 - Pakete: `uv pip install --python .venv/bin/python <pkg>` (nur ins Projekt-venv, nie global).
 - Jupyter: `.venv/bin/jupyter lab` bzw. VS Code mit Kernel `.venv`.
