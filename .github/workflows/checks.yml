@@ -1,0 +1,33 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: sessions.py unverändert
+        run: echo "c536970137868707402f0969b32ddd83e90ac929f065990f45a6a983c8f1c22f  sessions.py" | sha256sum -c
+
+      - name: Keine Daten oder Submissions im Repo
+        run: |
+          if git ls-files | grep -E '\.(parquet|csv)$'; then
+            echo "::error::Daten/CSV gehören nicht ins Repo"; exit 1
+          fi
+
+      - name: Notebooks ohne Outputs
+        shell: python3 {0}
+        run: |
+          import json, subprocess, sys
+          files = subprocess.run(["git", "ls-files", "*.ipynb"], capture_output=True, text=True).stdout.split()
+          bad = [f for f in files
+                 if any(c.get("outputs") or c.get("execution_count") for c in json.load(open(f))["cells"])]
+          if bad:
+              sys.exit(f"::error::Outputs im Notebook: {bad}. Lokal 'nbstripout --install' einrichten (siehe CLAUDE.md).")
+
+      - name: Python-Syntax
+        run: git ls-files -z '*.py' | xargs -0 -r python3 -m py_compile

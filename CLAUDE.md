@@ -35,6 +35,14 @@
 - **Kein Lookahead:** Prediction-Funktion nutzt nur ihre `row`. `get_ins_full_bars()` / `get_ins_full_headlines()` und `returns` nur für Research, nie in einer Prediction oder einem Feature, das in die Prediction fließt.
 - **Nur 10 Uploads:** `write_submission` und Upload auf arcade nur nach Pauls OK.
 
+## Git-Workflow (GitHub-Ruleset `main-schutz`, gilt auch für Admins)
+- Kein direkter Push auf `main`, kein Force-Push, kein Löschen. Alles über Branch → PR.
+- PR braucht 1 Approval von jemand anderem als dem letzten Pusher; neue Pushes verwerfen alte Approvals; alle Review-Threads müssen resolved sein.
+- Nur Squash-Merge (PR-Titel = Commit-Message), lineare History, Branch muss aktuell mit `main` sein; Branch wird nach Merge automatisch gelöscht.
+- CI-Check `checks` (`.github/workflows/checks.yml`) muss grün sein: `sessions.py` unverändert (SHA256), keine `*.parquet`/`*.csv` im Repo, Notebooks ohne Outputs, Python-Syntax.
+- Branch-Namen: `<name>/<thema>`, z. B. `paul/headline-sentiment`.
+- Notebook-Outputs: nach dem Klonen einmal `uv pip install --python .venv/bin/python nbstripout && .venv/bin/nbstripout --install` — entfernt Outputs beim `git add`, lokal bleiben sie erhalten.
+
 ## Methodik
 - Nie auf den vollen In-Sample-Sharpe optimieren: Train/Holdout-Split oder K-Fold **über Sessions**. Sessions sind unabhängige synthetische Aktien — Walk-forward unnötig.
 - Konstanter Bias bringt nichts (Returns marktbereinigt). Positionsgröße = Prediction, also zählt Kalibrierung/Skalierung, nicht nur das Vorzeichen.
